@@ -1,4 +1,23 @@
+# Microcontrolador
+Para este proyecto, se utilizó como componente principal el microcontrolador MC9S08QE128 y la tarjeda de adquisición DEMOQE128.
+
+<p align="center">
+  <img width="510" height="441" src="https://github.com/adgp97/ProyectoB/blob/dev2/Wiki/DEMOQE128%2BMC9S08QE128.png">
+</p>
+
+# Acelerómetro 
+Se utilizó el acelerómetro A7621, implementado en el modulo MMA7261Q.
+
+<p align="center">
+  <img src="https://github.com/adgp97/ProyectoB/blob/dev2/Wiki/Acelerometro.png">
+</p>
+
 # Circuito de protección 
+
+<p align="justify">
+Como etapa de acondicionamiento de la señales de entrada del microcontrolador, se implementaron los siguientes circuitos de protección.
+</p>
+
 Para el ***acelerómetro***, se implementó un circuito te protección como el que se muestra a continuación para cada una de las direcciones (X y Y).
 
 <p align="center">
@@ -11,8 +30,9 @@ El circuito consta de un buffer realizado a partir de uno de los 4 op amps del i
 
 Para el caso de los sensores ***digitales***, se utilizaron los pulsadores de la tarjeta de adquisición del microcontrolador, razón por la cual no fue necesario un circuito de acondicionamiento.
 
+# Etapa de alimentación de componentes y sensores
 
-Para la ***alimentación*** de los circuitos integrados, se utiliza un circuito regulador como el que se muestra a continuación.
+Para el integrado ***LM324***, se utiliza un circuito regulador como el que se muestra a continuación.
 
 <p align="center">
   <img src="https://github.com/adgp97/ProyectoB/blob/dev2/Wiki/Regulador.PNG">
@@ -25,7 +45,7 @@ El circuito consta de un diodo de potencia que se conecta a la fuente y al regul
 Para el ***acelerómetro***, se utilizó un circuito como el que se muestra en la siguiente imagen.
 
 <p align="center">
-
+  <img src="https://github.com/adgp97/ProyectoB/blob/dev2/Wiki/Reg_acc.png">
 </p>
 
 <p align="justify">
