@@ -10,8 +10,7 @@ Al comienzo del proyecto se seleccionó el microcontrolador MC9S08QE128 y se con
 Se utilizaron los siguientes componentes de la librería de Processor Expert:
 </p>
 
-<li align="justify"><b>ADC</b>: conversor analógico/digital.</li>
-Canal analógico 0 y 1 (coordenadas X y Y) a los puertos PTF0 y PTF1, respectivamente; resolución de 8 bits y tiempo de conversión 3.18 us.
+<li align="justify"><b>ADC</b>: conversor analógico/digital. Canal analógico 0 y 1 (coordenadas X y Y) a los puertos PTF0 y PTF1, respectivamente; resolución de 8 bits y tiempo de conversión 3.18 us.</li>
 <li align="justify"><b>AsynchroSerial</b>: comunicación serial asíncrona. Ancho del buffer de salida de 8 bytes, tasa de baudios 115200.</li>
 <li align="justify"><b>BitIO</b>: entrada/salida de un bit. Puertos PTA2 y PTA3 configurados como entrada y asignados a los pulsadores P0 y P1. El microcontrolador opera con lógica negativa.</li>
 <li align="justify"><b>TimerInt</b>: interrupción periódica. Período de interrupción de 0.5 ms (2000 samples/s).</li>
@@ -49,13 +48,23 @@ Claramente, cuando se inicia el proceso de muestreo, ocurrirán errores debido a
 # Filtro digital
 
 <p align="justify">
-Se implementó el algoritmo de la convolución para realizar el proceso de filtrado. Como se mencionó anteriormente, el apuntador "offset" termina señalando a la muestra más antigua luego de que se añade una nueva. La fórmula de convolución indica que la muestra más antigua debe multiplicarse por el último elemento del arreglo de coeficientes del filtro, razón por la cual se implementó un ciclo "for" que con un índice que decrece. Adicionalmente, se debe verificar constantemente si el arreglo de muestras llegó a su fin para reiniciar el indice del arreglo y que continúe el proceso sin errores.
+Se implementó el algoritmo de la convolución para realizar el proceso de filtrado. Como se mencionó anteriormente, el apuntador "offset" termina señalando a la muestra más antigua luego de que se añade una nueva. La fórmula de convolución indica que la muestra más antigua debe multiplicarse por el último elemento del arreglo de coeficientes del filtro, razón por la cual se implementó un ciclo "for" que con un índice que decrece. Adicionalmente, se debe verificar constantemente si el arreglo de muestras llegó a su fin para reiniciar el indice del arreglo y que continúe el proceso sin errores. Se incluyó la posibilidad de desactivar el filtro al presionar el pulsador PTD2 del DEMOQE128. A continuación, se muestra el código utilizado para definir la convolución y el filtrado de la señal.
 </p>
 
 ```c
 for (k = h_len - 1; k >= 0; k--){
      //This loop calculates the convolution given that the buffer is full.
      y += h[k]*x[offset];	//Filtering process
-     offset = (offset==(h_len-) ? 0:offset + 1);	//This checks if the offset is at the end of the array. If so, it resets. If not, it is incremented by one.
+     offset = (offset==(h_len-1) ? 0:offset + 1);	//This checks if the offset is at the end of the array. If so, it resets. If not, it is incremented by one.
 }
 ```
+
+<p align="justify">
+Para estimar el máximo orden del filtro que se podía implementar, se utilizó el debugger de CodeWarrior con la opción Multilink, que permite debuggear con el microcontrolador. Se establecieron dos breakpoints: uno al inicio del código y otro en la instrucción que habilita la interrupción, de manera que, si luego de habilitar la bandera de muestreo, el siguiente breakpoint volvía a ser la instrucción de habilitar la bandera, significa que la interrupción ocurrió antes de que se terminara el proceso de muestreo, filtrado y enviado por puerto serial. Se encontró que, en ocasiones, esta prueba fallaba, saltándose los breakpoints, y se implementó un contador al final del código de manera que se pudiera observar si el proceso se ejecutó satisfactoriamente antes de la siguiente interrupción. El resultado fue que el orden máximo soportado por esta implementación del filtro FIR es 25 (arreglo de 26 coeficientes),
+</p>
+
+# Interrupciones periódicas
+
+<p align="justify">
+Para garantizar que las muestras sean tomadas periódicamente, se implementó una interrupción temporal cada 0.5 ms que habilita la opción de muestreo mediante la asignación de 1 a la bandera samp_flg.
+</p>
