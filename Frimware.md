@@ -60,8 +60,17 @@ for (k = h_len - 1; k >= 0; k--){
 ```
 
 <p align="justify">
-Para estimar el máximo orden del filtro que se podía implementar, se utilizó el debugger de CodeWarrior con la opción Multilink, que permite debuggear con el microcontrolador. Se establecieron dos breakpoints: uno al inicio del código y otro en la instrucción que habilita la interrupción, de manera que, si luego de habilitar la bandera de muestreo, el siguiente breakpoint volvía a ser la instrucción de habilitar la bandera, significa que la interrupción ocurrió antes de que se terminara el proceso de muestreo, filtrado y enviado por puerto serial. Se encontró que, en ocasiones, esta prueba fallaba, saltándose los breakpoints, y se implementó un contador al final del código de manera que se pudiera observar si el proceso se ejecutó satisfactoriamente antes de la siguiente interrupción. El resultado fue que el orden máximo soportado por esta implementación del filtro FIR es 25 (arreglo de 26 coeficientes),
+Para estimar el máximo orden del filtro que se podía implementar, se utilizó el debugger de CodeWarrior con la opción Multilink, que permite debuggear con el microcontrolador. Se establecieron dos breakpoints: uno al inicio del código y otro en la instrucción que habilita la interrupción, de manera que, si luego de habilitar la bandera de muestreo, el siguiente breakpoint volvía a ser la instrucción de habilitar la bandera, significa que la interrupción ocurrió antes de que se terminara el proceso de muestreo, filtrado y enviado por puerto serial. Se encontró que, en ocasiones, esta prueba fallaba, saltándose los breakpoints, y se implementó un contador al final del código de manera que se pudiera observar si el proceso se ejecutó satisfactoriamente antes de la siguiente interrupción. El resultado fue que el orden máximo soportado por esta implementación del filtro FIR es 25 (arreglo de 26 coeficientes).
 </p>
+
+<p align="justify">
+Para generar los coeficientes se utilizó Matlab, específicamente la función "fir1" que recibe como parámetros la frecuencia de corte normalizada respecto a la frecuencia de Nyquist (mitad de la frecuencia de muestreo), el orden del filtro y el tipo de filtro. En este caso, como la frecuencia de muestreo era 2 KHz y la frecuencia de corte era 350 Hz (ancho de banda del acelerómetro), la frecuencia normalizada resultó ser 0.35.
+</p> 
+
+<p align="justify">
+Por defecto, Matlab retorna los coeficientes en datos de tipo double y normalizados. Para poder realizar el proceso de filtrado más óptimamente, se normalizaron los coeficientes del filtro respecto al mayor y se multiplicaron por 127, para luego ser redondeados hacia abajo (función parte entera - floor).
+</p> 
+
 
 # Interrupciones periódicas
 
